@@ -1,0 +1,110 @@
+using System;
+using System.IO;
+
+class Program
+{
+    static void Main()
+    {
+        string filePath = "C:\\input.txt";
+
+        if (!File.Exists(filePath))
+        {
+            Console.WriteLine("Input file not found.");
+            return;
+        }
+
+        string[] grid = File.ReadAllLines(filePath);
+        int n = grid.Length;
+
+        // Validate grid
+        if (n == 0 || Array.Exists(grid, row =>
+            row.Length != n ||
+            Array.Exists(row.ToCharArray(), c => c != '#' && c != '.')))
+        {
+            Console.WriteLine("Invalid grid.");
+            return;
+        }
+
+        List<(int X, int Y)> points = new();
+
+        for (int y = 0; y < n; y++)
+        {
+            for (int x = 0; x < n; x++)
+            {
+                if (grid[y][x] == '#')
+                {
+                    points.Add((x, y));
+                }
+            }
+        }
+
+        long totalSquares = CountSquares(grid, points, n);
+
+        Console.WriteLine($"Grid size: {n} x {n}");
+        Console.WriteLine($"Number of # points: {points.Count}");
+        Console.WriteLine($"Total squares: {totalSquares}");
+    }
+
+    static long CountSquares(
+        string[] grid,
+        List<(int X, int Y)> points,
+        int n)
+    {
+        long count = 0;
+
+        // Select two points as a potential square side
+        for (int i = 0; i < points.Count; i++)
+        {
+            for (int j = i + 1; j < points.Count; j++)
+            {
+                var a = points[i];
+                var b = points[j];
+
+                int dx = b.X - a.X;
+                int dy = b.Y - a.Y;
+
+                // Rotate side vector 90 degrees counterclockwise
+                int x3 = b.X - dy;
+                int y3 = b.Y + dx;
+
+                int x4 = a.X - dy;
+                int y4 = a.Y + dx;
+
+                if (IsHash(grid, n, x3, y3) &&
+                    IsHash(grid, n, x4, y4))
+                {
+                    count++;
+                }
+
+                // Rotate side vector 90 degrees clockwise
+                x3 = b.X + dy;
+                y3 = b.Y - dx;
+
+                x4 = a.X + dy;
+                y4 = a.Y - dx;
+
+                if (IsHash(grid, n, x3, y3) &&
+                    IsHash(grid, n, x4, y4))
+                {
+                    count++;
+                }
+            }
+        }
+
+        // Each square is detected once for each of its 4 sides
+        return count / 4;
+    }
+
+    static bool IsHash(
+        string[] grid,
+        int n,
+        int x,
+        int y)
+    {
+        return x >= 0 &&
+               x < n &&
+               y >= 0 &&
+               y < n &&
+               grid[y][x] == '#';
+    }
+}
