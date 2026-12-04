@@ -70,6 +70,14 @@ using System.IO;
  *
  * PERFORMANCE:
  * N = Grid dimension
+ * M = Number of '#' positions
+ *
+ * Grid-aligned counting: O(N^3)
+ * All-square counting:   O(M^2)
+ * Overall complexity:    O(N^3 + M^2)
+ *
+ * ============================================================
+ */
 class Program
 {
     static void Main()
